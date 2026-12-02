@@ -203,3 +203,24 @@ def test_sqlite_payload_this_rejects_is_one_gdal_would_act_on(tmp_path):
     # A GDAL without VirtualOGR, or that refuses it, does not act on it.
     if not output.exists() or "TOP-SECRET-VALUE" not in output.read_text():
         pytest.skip("this GDAL does not act on the payload")
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        b'<OGRVRTDataSource><OGRVRTLayer name="x"><SrcDataSource>'
+        b"/etc/passwd</SrcDataSource></OGRVRTLayer></OGRVRTDataSource>",
+        b'<VRTDataset rasterXSize="1" rasterYSize="1"></VRTDataset>',
+        b'{"type": "gdal_streamed_alg", "command_line": "x"}',
+        b"name\n/vsicurl/http://169.254.170.2/\n",
+        # A CSV: driver-coercion prefix in front of the virtual path.
+        b'<OGRVRTDataSource><OGRVRTLayer name="x"><SrcDataSource>'
+        b"CSV:/vsicurl/http://169.254.170.2/"
+        b"</SrcDataSource></OGRVRTLayer></OGRVRTDataSource>",
+    ],
+)
+def test_rejects_files_that_point_gdal_elsewhere(tmp_path, content):
+    path = tmp_path / "resource"
+    path.write_bytes(content)
+    with pytest.raises(UnsafeResourceError, match="another data source"):
+        check_resource_is_safe(path)
