@@ -58,25 +58,25 @@ def is_github_url(url):
 
 def _github_credentials():
     credentials = {
-        "app_id": os.getenv("GITHUB_CONFIG_APP_ID"),
-        "installation_id": os.getenv("GITHUB_CONFIG_INSTALLATION_ID"),
-        "private_key": os.getenv("GITHUB_CONFIG_PRIVATE_KEY"),
+        "app_id": os.getenv("GITHUB_APP_ID"),
+        "installation_id": os.getenv("GITHUB_APP_INSTALLATION_ID"),
+        "private_key": os.getenv("GITHUB_APP_PRIVATE_KEY"),
     }
     configured_values = [value for value in credentials.values() if value]
 
     if not configured_values:
         logger.warning(
-            "GitHub credentials not configured. If you want to enable authenticated config downloads, please set GITHUB_CONFIG_APP_ID, GITHUB_CONFIG_INSTALLATION_ID, and GITHUB_CONFIG_PRIVATE_KEY environment variables."
+            "GitHub credentials not configured. If you want to enable authenticated config downloads, please set GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, and GITHUB_APP_PRIVATE_KEY environment variables."
         )
         return None
 
     if len(configured_values) != len(credentials):
         logger.warning(
-            "Incomplete GitHub credentials configuration. All of GITHUB_CONFIG_APP_ID, GITHUB_CONFIG_INSTALLATION_ID, and GITHUB_CONFIG_PRIVATE_KEY must be set to authenticate config downloads."
+            "Incomplete GitHub credentials configuration. All of GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, and GITHUB_APP_PRIVATE_KEY must be set to authenticate config downloads."
         )
         raise RuntimeError(
-            "GITHUB_CONFIG_APP_ID, GITHUB_CONFIG_INSTALLATION_ID, and "
-            "GITHUB_CONFIG_PRIVATE_KEY must all be set to authenticate config downloads"
+            "GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, and "
+            "GITHUB_APP_PRIVATE_KEY must all be set to authenticate config downloads"
         )
 
     return credentials
