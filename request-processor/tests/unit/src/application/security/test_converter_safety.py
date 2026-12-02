@@ -32,7 +32,7 @@ def test_rejects_when_an_unsafe_driver_is_not_skipped(monkeypatch):
 
 def test_rejects_when_skip_list_is_empty(monkeypatch):
     monkeypatch.setattr(convert, "gdal_env", lambda version: _env(skip=[]))
-    with pytest.raises(ConverterHardeningError, match="missing unsafe drivers"):
+    with pytest.raises(ConverterHardeningError, match="GDAL_SKIP is missing"):
         assert_converter_hardening()
 
 
