@@ -213,6 +213,10 @@ def test_sqlite_payload_this_rejects_is_one_gdal_would_act_on(tmp_path):
         b'<VRTDataset rasterXSize="1" rasterYSize="1"></VRTDataset>',
         b'{"type": "gdal_streamed_alg", "command_line": "x"}',
         b"name\n/vsicurl/http://169.254.170.2/\n",
+        # A CSV: driver-coercion prefix in front of the virtual path.
+        b'<OGRVRTDataSource><OGRVRTLayer name="x"><SrcDataSource>'
+        b"CSV:/vsicurl/http://169.254.170.2/"
+        b"</SrcDataSource></OGRVRTLayer></OGRVRTDataSource>",
     ],
 )
 def test_rejects_files_that_point_gdal_elsewhere(tmp_path, content):
