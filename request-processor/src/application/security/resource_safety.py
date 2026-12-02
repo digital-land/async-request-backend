@@ -33,6 +33,9 @@ _SAFE_VIRTUAL_TABLE = re.compile(
     r'\s*(?:\(\s*[\w\s,"]*\))?\s*;?\s*',
     re.IGNORECASE,
 )
+_POINTER_MARKERS = re.compile(
+    rb"OGRVRTDataSource|<VRTDataset|gdal_streamed_alg|/vsi", re.IGNORECASE
+)
 
 
 class UnsafeResourceError(ValueError):
@@ -121,11 +124,15 @@ def _check_zip(path):
 def check_resource_is_safe(path):
     """
     Raise UnsafeResourceError if the file at path, or a member of it when it is
-    a zip, is a SQLite database with an unsafe virtual table, or if it is a zip
-    that expands too far.
+    a zip, is a SQLite database with an unsafe virtual table, points GDAL at
+    another data source, or is a zip that expands too far.
     """
     with open(path, "rb") as stream:
-        head = stream.read(len(_SQLITE_MAGIC))
+        head = stream.read(_CHUNK_SIZE)
+    if _POINTER_MARKERS.search(head):
+        raise UnsafeResourceError(
+            "File points GDAL at another data source, which is not allowed"
+        )
     if head.startswith(_SQLITE_MAGIC):
         _check_sqlite(path)
     if zipfile.is_zipfile(path):
