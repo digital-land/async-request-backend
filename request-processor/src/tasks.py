@@ -26,6 +26,7 @@ from application.security.resource_safety import (
     check_resource_is_safe,
 )
 from application.security.request_cleanup import clean_up_request_files
+from application.security.converter_safety import assert_converter_hardening
 from application.logging import monitoring
 from application.logging.monitoring import count_security_rejection
 from application.security.safe_fetch import (
@@ -569,6 +570,13 @@ def after_task_failure(task_id, exception, traceback, einfo, args, **kwargs):
 @celeryd_init.connect
 def init_sentry(**_kwargs):
     monitoring.init_sentry()
+
+
+@celeryd_init.connect
+def check_converter_hardening(**_kwargs):
+    # Fail startup if the converter no longer disables the unsafe GDAL drivers,
+    # rather than silently reopening the pointer-file read path.
+    assert_converter_hardening()
 
 
 def _publish_request_result(request, status="COMPLETE"):
