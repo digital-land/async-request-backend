@@ -701,9 +701,9 @@ def test_download_file_does_not_add_auth_without_github_env(monkeypatch, tmp_pat
     destination = tmp_path / "column.csv"
     requests = []
     for env_name in (
-        "GITHUB_CONFIG_APP_ID",
-        "GITHUB_CONFIG_INSTALLATION_ID",
-        "GITHUB_CONFIG_PRIVATE_KEY",
+        "GITHUB_APP_ID",
+        "GITHUB_APP_INSTALLATION_ID",
+        "GITHUB_APP_PRIVATE_KEY",
     ):
         monkeypatch.delenv(env_name, raising=False)
 
@@ -752,9 +752,9 @@ def test_download_file_adds_github_app_token_for_github_download(monkeypatch, tm
         requests.append((request, timeout))
         return FakeResponse()
 
-    monkeypatch.setenv("GITHUB_CONFIG_APP_ID", "123")
-    monkeypatch.setenv("GITHUB_CONFIG_INSTALLATION_ID", "456")
-    monkeypatch.setenv("GITHUB_CONFIG_PRIVATE_KEY", "base64-private-key")
+    monkeypatch.setenv("GITHUB_APP_ID", "123")
+    monkeypatch.setenv("GITHUB_APP_INSTALLATION_ID", "456")
+    monkeypatch.setenv("GITHUB_APP_PRIVATE_KEY", "base64-private-key")
     monkeypatch.setattr(
         "src.application.core.workflow._github_installation_token",
         lambda credentials: "installation-token",
@@ -797,9 +797,9 @@ def test_download_file_does_not_add_token_for_non_github_download(
     def fail_if_called(credentials):
         raise AssertionError("Token should only be requested for GitHub downloads")
 
-    monkeypatch.setenv("GITHUB_CONFIG_APP_ID", "123")
-    monkeypatch.setenv("GITHUB_CONFIG_INSTALLATION_ID", "456")
-    monkeypatch.setenv("GITHUB_CONFIG_PRIVATE_KEY", "base64-private-key")
+    monkeypatch.setenv("GITHUB_APP_ID", "123")
+    monkeypatch.setenv("GITHUB_APP_INSTALLATION_ID", "456")
+    monkeypatch.setenv("GITHUB_APP_PRIVATE_KEY", "base64-private-key")
     monkeypatch.setattr(
         "src.application.core.workflow._github_installation_token",
         fail_if_called,
