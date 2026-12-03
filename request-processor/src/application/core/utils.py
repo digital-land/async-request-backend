@@ -3,7 +3,7 @@ from application.security.safe_fetch import MAX_RESPONSE_BYTES, MAX_RESPONSE_SEC
 import os
 import hashlib
 import requests
-from cchardet import UniversalDetector
+from chardet.universaldetector import UniversalDetector
 import csv
 import json
 from datetime import datetime

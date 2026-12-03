@@ -1,15 +1,17 @@
-FROM python:3.10-slim-bookworm
+FROM python:3.13-slim-trixie
 
 ARG GIT_COMMIT
 ENV GIT_COMMIT=$GIT_COMMIT
 
-RUN apt update && apt install -y --no-install-recommends \
-libc-dev curl binutils
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+    libc-dev curl binutils && \
+    rm -rf /var/lib/apt/lists/*
 # RUN apk add --no-cache libcurl curl-dev build-base linux-headers libffi-dev
 
 COPY request-api/requirements/requirements.txt requirements/requirements.txt
 
-RUN python -m pip install -r requirements/requirements.txt
+RUN python -m pip install --upgrade 'pip>=26.2' && \
+    python -m pip install -r requirements/requirements.txt
 
 COPY request-api/src/. .
 
