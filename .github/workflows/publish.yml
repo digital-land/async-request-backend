@@ -128,7 +128,18 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
-      - name: Build processor with cached GDAL layers
+      - name: Cache the GDAL build stage
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: request-processor/Dockerfile
+          target: gdal-build
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=async-processor-gdal
+          cache-to: type=gha,scope=async-processor-gdal,mode=max,ignore-error=true
+
+      # The same Buildx builder already has the completed GDAL stage.
+      - name: Build processor image
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -136,8 +147,6 @@ jobs:
           load: true
           tags: ${{ env.DOCKER_REPO }}:${{ steps.vars.outputs.sha_short }}
           build-args: GIT_COMMIT=${{ steps.vars.outputs.sha_short }}
-          cache-from: type=gha,scope=async-request-processor
-          cache-to: type=gha,scope=async-request-processor,mode=max,ignore-error=true
 
       - run: docker tag $DOCKER_REPO:${{ steps.vars.outputs.sha_short }} $DOCKER_REPO:main
 
