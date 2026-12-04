@@ -106,9 +106,6 @@ def test_csv_to_json_with_valid_file(test_dir):
         dictwriter.writerow(row1)
         dictwriter.writerow(row2)
 
-    # Patch the detect_encoding function
-    # mocker.patch("application.core.util.detect_encoding", mock_detect_encoding)
-
     # Test the function
     json_data = csv_to_json(mock_csv)
 
@@ -116,6 +113,22 @@ def test_csv_to_json_with_valid_file(test_dir):
     assert len(json_data) == 2
     assert json_data[0]["dataset"] == "conservation-area"
     assert json_data[1]["field"] == "name"
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16", "utf-32", "cp1252"])
+def test_csv_to_json_decodes_header_and_value(tmp_path, encoding):
+    path = tmp_path / "places.csv"
+    path.write_text("name\nSt John’s Café\n", encoding=encoding)
+    assert csv_to_json(path) == [{"name": "St John’s Café"}]
+
+
+def test_csv_to_json_skips_file_if_encoding_is_unknown(tmp_path, monkeypatch):
+    path = tmp_path / "places.csv"
+    path.write_bytes(b"name\nLondon\n")
+    monkeypatch.setattr(
+        "src.application.core.workflow.detect_file_encoding", lambda _: None
+    )
+    assert csv_to_json(path) == []
 
 
 def test_get_mandatory_fields_for_selected_dataset(tmp_path):

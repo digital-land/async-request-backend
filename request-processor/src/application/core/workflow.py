@@ -15,13 +15,13 @@ import urllib.request
 from urllib.error import HTTPError, URLError
 import warnings
 
+from digital_land.phase.convert import detect_file_encoding
 from digital_land.phase.normalise import NormalisePhase
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 import yaml
 
 from application.core.utils import (
-    detect_encoding,
     load_specification,
     validate_endpoint,
     validate_source,
@@ -624,7 +624,9 @@ def csv_to_json(csv_file):
 
     if os.path.isfile(csv_file):
         # Detect .csv encoding
-        encoding = detect_encoding(csv_file)
+        encoding = detect_file_encoding(csv_file)
+        if not encoding:
+            return json_data
         # Open the CSV file for reading
         try:
             with open(csv_file, "r", encoding=encoding) as csv_input:

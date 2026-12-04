@@ -71,8 +71,6 @@ cffi==2.1.1
     #   -r requirements/requirements.txt
     #   cryptography
     #   pygit2
-chardet==5.2.0
-    # via -r requirements/requirements.txt
 charset-normalizer==3.5.3
     # via
     #   -r requirements/requirements.txt

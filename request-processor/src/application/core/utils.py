@@ -3,7 +3,6 @@ from application.security.safe_fetch import MAX_RESPONSE_BYTES, MAX_RESPONSE_SEC
 import os
 import hashlib
 import requests
-from chardet.universaldetector import UniversalDetector
 import csv
 import json
 from datetime import datetime
@@ -105,20 +104,6 @@ def save(path, data):
         logger.info(path)
         with open(path, "wb") as f:
             f.write(data)
-
-
-def detect_encoding(path):
-    with open(path, "rb") as f:
-        detector = UniversalDetector()
-        detector.reset()
-
-        for line in f:
-            detector.feed(line)
-            if detector.done:
-                break
-        detector.close()
-
-        return detector.result["encoding"]
 
 
 def extract_dataset_field_rows(folder_path, dataset):
