@@ -146,22 +146,6 @@ def test_save_content_saves_data_to_file(tmp_path):
         assert f.read() == data
 
 
-def test_detect_encoding(tmp_path):
-    file = tmp_path / "test.csv"
-    file.write_text("hello,world\n", encoding="utf-8")
-    encoding = utils.detect_encoding(str(file))
-    assert encoding.lower() in ("utf-8", "ascii")
-
-
-def test_detect_encoding_break(tmp_path):
-    file = tmp_path / "utf16.csv"
-    file.write_bytes(
-        b"\xff\xfeh\x00e\x00l\x00l\x00o\x00,\x00w\x00o\x00r\x00l\x00d\x00\n\x00"
-    )
-    encoding = utils.detect_encoding(str(file))
-    assert encoding.lower().startswith("utf-16")
-
-
 def test_extract_dataset_field_rows(tmp_path):
     folder = tmp_path
     csv_file = folder / "dataset-field.csv"

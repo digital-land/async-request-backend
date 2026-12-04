@@ -100,7 +100,7 @@ terminal submissions without reopening them.
 Apply Alembic revision `f3b151a01c01` after #150's `f3b150a01c01`. It defaults
 existing submissions to version 1 and adds nullable closure details to events.
 
-From `request-api`, using its Python 3.10 test environment and Docker:
+From `request-api`, using its Python 3.13 test environment and Docker:
 
 ```sh
 python -m pytest tests/integration/test_add_data_submissions.py

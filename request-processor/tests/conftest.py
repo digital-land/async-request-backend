@@ -9,6 +9,9 @@ import database
 from request_model import models
 from collections import namedtuple
 
+# Load celery_app and celery_worker directly to avoid the celery[pytest] extra.
+pytest_plugins = ["celery.contrib.pytest"]
+
 os.environ["AWS_DEFAULT_REGION"] = "eu-west-2"
 os.environ["AWS_ACCESS_KEY_ID"] = "testing"
 os.environ["AWS_SECRET_ACCESS_KEY"] = "testing"

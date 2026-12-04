@@ -4,8 +4,11 @@
 pgrep celery > /dev/null 2> /dev/null
 exit_code=$?
 
-# Check SQS queue exists
-if aws sqs get-queue-url --queue-name celery > /dev/null 2> /dev/null
+# Check the queue with the worker's boto3 to avoid installing the AWS CLI and its Debian dependencies.
+if [ -n "${AWS_REGION:-}" ]; then
+  export AWS_DEFAULT_REGION="$AWS_REGION"
+fi
+if python -c 'import boto3; boto3.client("sqs").get_queue_url(QueueName="celery")' > /dev/null 2> /dev/null
 then
   sqs_status="HEALTHY"
 else

@@ -1,15 +1,17 @@
-celery[sqs]==5.3.6
-eventlet==0.35.2
-SQLAlchemy>=2.0.27
+celery[sqs]>=5.6,<6
+SQLAlchemy>=2.0.27,<2.1
 psycopg2_binary>=2.9.9
-pydantic==2.7.0
-cryptography==48.0.1
-cchardet==2.1.7
+pydantic>=2.14,<3
+cryptography>=50
 httpx
-pre-commit
-rapidfuzz==3.9.7
+duckdb>=1.5.6,<1.6
+pyarrow>=26.0.1
+polars>=1.44.1,<2
+anyio>=4.14.2
+certifi>=2026.10.18
+rapidfuzz>=3.9.7,<4
 -e git+https://github.com/digital-land/pipeline.git#egg=digital-land
 shortuuid==1.0.13
 sentry-sdk[celery]==2.44.0
-urllib3>=2.6.0
+urllib3>=2.8
 h11>=0.16.0
