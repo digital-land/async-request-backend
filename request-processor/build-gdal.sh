@@ -1,4 +1,5 @@
 #!/bin/sh
+# Exit on install failure so a successful cleanup cannot mask an incomplete /stage.
 set -eu
 
 version=3.13.3
@@ -14,3 +15,5 @@ cmake -S "gdal-$version" -B build -G Ninja \
     -DBUILD_TESTING=OFF -DBUILD_PYTHON_BINDINGS=OFF
 cmake --build build --parallel 2
 DESTDIR=/stage cmake --install build
+# Keep the source and compiler intermediates out of the exported build cache.
+rm -rf build "gdal-$version" gdal.tar.gz

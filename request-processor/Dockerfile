@@ -1,7 +1,7 @@
 FROM python:3.13-slim-trixie AS gdal-build
 
-# The worker uses ogr2ogr on submitted data. Build a patched release on Trixie
-# until its gdal-bin package includes the fix for CVE-2026-49014.
+# Temporary source build: the worker needs a patched ogr2ogr for submitted data.
+# Remove this stage once Trixie's gdal-bin includes the fix for CVE-2026-49014.
 # https://security-tracker.debian.org/tracker/CVE-2026-49014
 RUN apt-get update && apt-get install -y --no-install-recommends \
     cmake curl g++ ninja-build libcurl4-openssl-dev libexpat1-dev \
