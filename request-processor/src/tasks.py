@@ -847,6 +847,11 @@ def _refused_fetch_error(log):
     )
 
 
+# The collector sets these when a 200 response is not data, as an ArcGIS or WFS
+# service's own URL usually is, so the next plugin may still read it.
+TRY_NEXT_PLUGIN_EXCEPTIONS = {"HTMLResponse", "EmptyResponse"}
+
+
 def _fetch_with_plugins(collector, url, endpoint_parameters):
     plugins = [None, "arcgis", "wfs"]
     content_type = None
@@ -879,7 +884,9 @@ def _fetch_with_plugins(collector, url, endpoint_parameters):
                         **log,
                     }
                 )
-        elif log.get("exception") or log.get("status", "").startswith("4"):
+        elif (
+            log.get("exception") and log["exception"] not in TRY_NEXT_PLUGIN_EXCEPTIONS
+        ) or log.get("status", "").startswith("4"):
             refused = _refused_fetch_error(log)
             if refused:
                 raise refused

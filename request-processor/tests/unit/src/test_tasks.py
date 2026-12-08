@@ -260,6 +260,31 @@ def test_fetch_resource_preserves_html_content_type_case_insensitively(
     }
 
 
+def test_fetch_resource_tries_next_plugin_after_html_response(monkeypatch, tmp_path):
+    url = "https://example.com/arcgis/rest/services/Example/FeatureServer/0"
+
+    class FakeCollector:
+        def __init__(self, resource_dir):
+            self.resource_dir = resource_dir
+
+        def fetch(self, url, plugin, parameters, refill_todays_logs):
+            if plugin is None:
+                return tasks.FetchStatus.FAILED, {
+                    "endpoint-url": url,
+                    "status": "200",
+                    "exception": "HTMLResponse",
+                }
+            (self.resource_dir / "resource-hash").write_text("data")
+            return tasks.FetchStatus.OK, {"endpoint-url": url, "status": "200"}
+
+    monkeypatch.setattr(tasks, "Collector", FakeCollector)
+
+    file_name, log = _fetch_resource(tmp_path, url)
+
+    assert file_name == "resource-hash"
+    assert log["plugin"] == "arcgis"
+
+
 def test_download_resource_uses_datastore_url(monkeypatch, tmp_path):
     downloaded = {}
 
