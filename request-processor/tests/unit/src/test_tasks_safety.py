@@ -649,7 +649,9 @@ def test_check_url_user_error_metric_reads_custom_exception_detail(metrics):
     detail = tasks.CustomException(
         {"message": "x", "status": "404", "exception": "HTTPError"}
     ).detail
-    tasks.monitoring.record_check_url_user_error(detail, VALID_ID)
+    tasks.monitoring.record_check_url_user_error(
+        detail, VALID_ID, "https://example.com/data.csv"
+    )
     assert metrics == [
         (
             "async.check_url.user_error",
