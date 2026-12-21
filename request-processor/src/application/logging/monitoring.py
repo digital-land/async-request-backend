@@ -53,10 +53,6 @@ def sentry_privacy_options():
 def init_sentry():
     if os.environ.get("SENTRY_ENABLED", "false").lower() != "true":
         return
-    # esridump logs ERROR-level on handled/expected failures (e.g. probing
-    # non-ArcGIS URLs with the arcgis fallback plugin), which would otherwise
-    # be captured as spurious Sentry issues. EsriDumper logs to "esridump", not
-    # to its module name.
     ignore_logger("esridump")
     sentry_sdk.init(
         enable_tracing=os.environ.get("SENTRY_TRACING_ENABLED", "false").lower()
