@@ -300,7 +300,9 @@ def check_dataurl(request: Dict):  # noqa
 
     except CustomException as e:
         error_log = utils.create_user_friendly_error_log(e.detail)
-        monitoring.record_check_url_user_error(error_log, request_schema.id)
+        monitoring.record_check_url_user_error(
+            error_log, request_schema.id, request_data.url
+        )
         save_response_to_db(request_schema.id, error_log)
 
         return _get_request(request_schema.id)

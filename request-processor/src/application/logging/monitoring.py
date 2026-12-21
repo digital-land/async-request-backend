@@ -7,6 +7,7 @@ request ids.
 
 import logging
 import os
+from urllib.parse import urlsplit
 
 import sentry_sdk
 from sentry_sdk.integrations.logging import ignore_logger
@@ -54,8 +55,9 @@ def init_sentry():
         return
     # esridump logs ERROR-level on handled/expected failures (e.g. probing
     # non-ArcGIS URLs with the arcgis fallback plugin), which would otherwise
-    # be captured as spurious Sentry issues.
-    ignore_logger("esridump.dumper")
+    # be captured as spurious Sentry issues. EsriDumper logs to "esridump", not
+    # to its module name.
+    ignore_logger("esridump")
     sentry_sdk.init(
         enable_tracing=os.environ.get("SENTRY_TRACING_ENABLED", "false").lower()
         == "true",
@@ -127,13 +129,27 @@ def count_check_url_success():
     sentry_sdk.metrics.count(CHECK_URL_SUCCESS_METRIC, 1)
 
 
-def record_check_url_user_error(error_log, request_id):
+def _loggable_url(url):
+    """
+    The URL without credentials, query string or fragment, which may hold
+    tokens. None if it can't be parsed, as refused URLs may be malformed.
+    """
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return None
+    host = parts.netloc.rpartition("@")[2]
+    return parts._replace(netloc=host, query="", fragment="").geturl()
+
+
+def record_check_url_user_error(error_log, request_id, url):
     """
     Record an expected check_url failure, such as an unreachable, refused or
     unsupported URL: a metric plus a warning log (Sentry Logs, not an Issue),
     since it isn't an application bug.
 
     error_log is CustomException.detail after create_user_friendly_error_log.
+    url is the submitted URL, as error_log has none for refused URLs and files.
     """
     sentry_sdk.metrics.count(
         CHECK_URL_USER_ERROR_METRIC,
@@ -147,7 +163,12 @@ def record_check_url_user_error(error_log, request_id):
     )
     logger.warning(
         f"Check URL user error: {error_log.get('message', 'Error occurred')}",
-        extra={"request_id": request_id, "task": "CheckURL", "error_log": error_log},
+        extra={
+            "request_id": request_id,
+            "task": "CheckURL",
+            "endpoint_url": _loggable_url(url),
+            "error_log": error_log,
+        },
     )
 
 
