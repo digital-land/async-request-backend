@@ -261,6 +261,7 @@ def run_workflow(
         issue_log_json = csv_to_json(
             os.path.join(directories.ISSUE_DIR, dataset, request_id, f"{resource}.csv")
         )
+        # Switch for multiple dataset handling, TODO simplify
         if _check_datasets:
             result = _check_resource_datasets(
                 converted_json,
@@ -353,7 +354,11 @@ def run_workflow(
 
 def _write_check_csv(path, rows, fieldnames):
     with open(path, "w", newline="") as output:
-        writer = csv.DictWriter(output, fieldnames=fieldnames)
+        writer = csv.DictWriter(
+            output,
+            fieldnames=[name for name in fieldnames if name is not None],
+            extrasaction="ignore",
+        )
         writer.writeheader()
         writer.writerows(rows)
 
@@ -382,7 +387,14 @@ def _check_resource_datasets(
         for entry, row in enumerate(rows, 1)
         if any(
             normalise.strip_nulls(
-                normalise.normalise_whitespace([value or "" for value in row.values()])
+                # csv.DictReader puts cells beyond the header in a list under None
+                normalise.normalise_whitespace(
+                    [
+                        v or ""
+                        for value in row.values()
+                        for v in (value if isinstance(value, list) else [value])
+                    ]
+                )
             )
         )
     ]

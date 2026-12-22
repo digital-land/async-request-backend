@@ -38,8 +38,13 @@ def validate_plan_datasets(facts, rows, issue_log):
             for index, row in enumerate(rows)
             if any(
                 normalise.strip_nulls(
+                    # csv.DictReader puts cells beyond the header in a list under None
                     normalise.normalise_whitespace(
-                        [value or "" for value in row.values()]
+                        [
+                            v or ""
+                            for value in row.values()
+                            for v in (value if isinstance(value, list) else [value])
+                        ]
                     )
                 )
             )

@@ -1,4 +1,5 @@
 import csv
+import io
 import json
 from types import SimpleNamespace
 
@@ -442,3 +443,68 @@ def test_invalid_plan_is_enriched_when_pipeline_has_no_other_issues(
     tasks = [task for task in result["task-log"] if task["task-source"] == "issue"]
     assert len(tasks) == 1
     assert tasks[0]["severity"] == "critical"
+
+
+def _dict_rows(text):
+    # rows with more cells than the header get the extra cells in a list under None
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def test_dataset_check_accepts_rows_with_extra_cells():
+    rows = _dict_rows("dataset,reference\nlocal-plan,row,extra\n")
+    assert rows[0][None] == ["extra"]
+
+    assert (
+        workflow._check_resource_datasets(
+            rows,
+            [{"entry-number": "1", "field": "datasets", "value": "local-plan"}],
+            "resource",
+            "request",
+            "local-plan",
+            "local-plan",
+            "org",
+            "",
+            {},
+            None,
+            SimpleNamespace(dataset={"local-plan": {}}),
+        )
+        is None
+    )
+
+
+def test_plan_validation_accepts_rows_with_extra_cells():
+    from digital_land.log import IssueLog
+    from application.core.plan_datasets import validate_plan_datasets
+
+    # line 3 is blank apart from empty extra cells, so the pipeline skips it
+    # and entry 2 is the row on line 4
+    rows = _dict_rows("dataset,reference\nlocal-plan,a,extra\n,,\nunknown,b\n")
+
+    issues = IssueLog()
+    validate_plan_datasets(
+        [{"field": "dataset", "value": "unknown", "entry-number": "2"}],
+        rows,
+        issues,
+    )
+    assert len(issues.rows) == 1
+    assert issues.rows[0]["line-number"] == "4"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "dataset,reference\nlocal-plan,a\nminerals-plan,b,extra\n",
+        "dataset,reference\nlocal-plan,a,extra\nminerals-plan,b\n",
+    ],
+)
+def test_write_check_csv_drops_extra_cells(text, tmp_path):
+    rows = _dict_rows(text)
+    path = tmp_path / "resource"
+
+    workflow._write_check_csv(path, rows, list(rows[0]))
+
+    assert path.read_text().splitlines() == [
+        "dataset,reference",
+        "local-plan,a",
+        "minerals-plan,b",
+    ]
