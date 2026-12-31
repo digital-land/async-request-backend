@@ -683,6 +683,7 @@ def fetch_add_data_response(
     excluded_references=None,
     selected_redirects=None,
     authoritative_organisation=None,
+    detect_duplicates=True,
 ):
     """
     Run the add-data pipeline transform and build the pipeline summary response.
@@ -770,14 +771,16 @@ def fetch_add_data_response(
         existing_entities_breakdown = _get_existing_entities_breakdown(
             existing_entities
         )
-        duplicate_candidates = _find_duplicate_candidates(
-            dataset,
-            specification,
-            output_path,
-            pipeline.redirect_lookups(),
-            organisations[0],
-            organisation,
-        )
+        duplicate_candidates = []
+        if detect_duplicates:
+            duplicate_candidates = _find_duplicate_candidates(
+                dataset,
+                specification,
+                output_path,
+                pipeline.redirect_lookups(),
+                organisations[0],
+                organisation,
+            )
         selected_entity_ids = (
             {str(entity.get("entity")) for entity in selected_new_entities}
             if excluded_references is not None and excluded_references != []

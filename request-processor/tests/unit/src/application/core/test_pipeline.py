@@ -325,6 +325,10 @@ def test_fetch_add_data_response_success(monkeypatch, tmp_path):
     )
     monkeypatch.setattr("src.application.core.pipeline.Pipeline", MagicMock())
     monkeypatch.setattr("src.application.core.pipeline.Organisation", MagicMock())
+    find_duplicates = MagicMock(return_value=[])
+    monkeypatch.setattr(
+        "src.application.core.pipeline._find_duplicate_candidates", find_duplicates
+    )
 
     result = fetch_add_data_response(
         dataset=dataset,
@@ -335,8 +339,12 @@ def test_fetch_add_data_response_success(monkeypatch, tmp_path):
         specification=mock_spec,
         cache_dir=str(cache_dir),
         endpoint=endpoint,
+        detect_duplicates=False,
     )
 
+    find_duplicates.assert_not_called()
+    assert result["duplicate-candidates"] == []
+    assert result["old-entity"] == []
     assert "new-in-resource" in result
     assert "existing-in-resource" in result
 

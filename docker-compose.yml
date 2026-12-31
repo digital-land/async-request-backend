@@ -1,7 +1,7 @@
 version: "3.8"
 services:
   localstack:
-    container_name: "${LOCALSTACK_DOCKER_NAME:-localstack-main}"
+    container_name: "${LOCALSTACK_DOCKER_NAME:-async-localstack}"
     image: localstack/localstack:3.1
     ports:
       - "127.0.0.1:4566:4566"            # LocalStack Gateway

@@ -363,6 +363,7 @@ def test_add_data_task_success(monkeypatch, authoritative, owner, expected):
     assert result["id"] == "req-123"
     assert result["status"] == "COMPLETE"
     assert workflow.call_args.args[4] == "org"
+    assert workflow.call_args.kwargs["detect_duplicates"] is True
     assert workflow.call_args.kwargs["authoritative_organisation"] == expected
 
 
@@ -402,6 +403,7 @@ def test_add_data_task_success_with_resource(monkeypatch):
     request_schema.params.endpoint_parameters = None
     request_schema.params.excluded_references = None
     request_schema.params.selected_redirects = None
+    request_schema.params.detect_duplicates = False
 
     workflow_call = {}
 
@@ -445,6 +447,7 @@ def test_add_data_task_success_with_resource(monkeypatch):
     assert workflow_call["args"][9] == "2024-01-01"
     assert workflow_call["kwargs"]["endpoints"] == ["endpoint-1"]
     assert workflow_call["kwargs"]["selected_redirects"] is None
+    assert workflow_call["kwargs"]["detect_duplicates"] is False
 
 
 def test_add_data_task_fail(monkeypatch):

@@ -89,6 +89,7 @@ class AddDataParams(Params):
         description="Client return route identifier; not used by processing.",
     )
     excluded_references: Optional[List[str]] = None
+    detect_duplicates: bool = True
     selected_redirects: Optional[List[Dict[str, str]]] = None
 
 
