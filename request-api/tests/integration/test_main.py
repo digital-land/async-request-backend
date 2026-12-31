@@ -169,6 +169,7 @@ def test_request_params_survive_persistence_and_resubmission(db, sqs_queue, kind
             start_date="2026-01-01",
             organisation="local-authority:ABC",
             return_endpoint="assign_entities.flagged_resources_summary",
+            detect_duplicates=False,
         )
     created = client.post("/requests", json={"params": params})
     assert created.status_code == 202

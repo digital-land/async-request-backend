@@ -475,6 +475,7 @@ def test_add_data_workflow_calls(monkeypatch, owner):
         excluded_references=None,
         selected_redirects=None,
         authoritative_organisation=None,
+        detect_duplicates=True,
     ):
         called["fetch_add_data_response"] = {
             "dataset": dataset,
@@ -579,6 +580,7 @@ def test_add_data_workflow_with_resource_endpoints(monkeypatch):
 
     def fake_fetch_add_data_response(*args, **kwargs):
         called["endpoint"] = kwargs["endpoint"]
+        called["detect_duplicates"] = kwargs["detect_duplicates"]
         called["organisation_provider"] = kwargs["organisation_provider"]
         return {"pipeline-issues": [], "result": "ok"}
 
@@ -607,9 +609,11 @@ def test_add_data_workflow_with_resource_endpoints(monkeypatch):
         directories,
         licence="ogl3",
         endpoints=["endpoint-1"],
+        detect_duplicates=False,
     )
 
     assert called["endpoint"] == ["endpoint-1"]
+    assert called["detect_duplicates"] is False
     assert called["organisation_provider"] == organisation
     assert result["endpoint-summary"] == {"endpoint_summary": "mocked"}
     assert result["source-summary"] == {"source_summary": "mocked"}

@@ -437,6 +437,7 @@ def add_data_task(request: Dict):
                 endpoint_parameters=request_data.endpoint_parameters,
                 endpoints=endpoints,
                 excluded_references=getattr(request_data, "excluded_references", None),
+                detect_duplicates=request_data.detect_duplicates,
                 selected_redirects=getattr(request_data, "selected_redirects", None),
                 authoritative_organisation=(
                     request_data.authoritative_organisation
